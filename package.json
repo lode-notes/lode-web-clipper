@@ -1,0 +1,31 @@
+{
+  "name": "lode-web-clipper",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Clip web pages to Markdown for Lode Notes.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "build:edge": "wxt build -b edge",
+    "build:firefox": "wxt build -b firefox",
+    "build:safari": "wxt build -b safari",
+    "zip": "wxt zip",
+    "typecheck": "wxt prepare && tsc --noEmit",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "defuddle": "^0.19.13",
+    "fflate": "^0.8.4",
+    "mdast-util-from-markdown": "^2.1.0",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "wxt": "^0.21.5"
+  }
+}

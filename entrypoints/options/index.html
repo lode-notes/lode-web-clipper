@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <title>Lode Web Clipper Settings</title>
+  </head>
+  <body class="options">
+    <header class="brand">
+      <img src="/icon/48.png" width="40" height="40" alt="" />
+      <div>
+        <p class="eyebrow">Lode Web Clipper</p>
+        <h1>Settings</h1>
+      </div>
+    </header>
+    <form id="destination">
+      <fieldset id="destination-fields" disabled>
+        <legend>Lode Notes project</legend>
+        <div class="flow">
+          <div class="field">
+            <label for="folder">Default project subfolder</label>
+            <input id="folder" type="text" placeholder="Inbox/Web" aria-describedby="folder-help" />
+            <p id="folder-help" class="hint">Used in save instructions and image ZIPs. Leave blank for the project root.</p>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">Save settings</button>
+            <p id="status" class="notice" role="status"></p>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+    <form id="templates">
+      <fieldset id="template-fields" disabled>
+        <legend>Clip templates</legend>
+        <div class="flow">
+          <div class="split">
+            <div class="field">
+              <label for="template-list">Templates in rule order</label>
+              <select id="template-list" aria-describedby="template-help"></select>
+            </div>
+            <div class="field">
+              <label for="default-template">Default template</label>
+              <select id="default-template" aria-describedby="template-help"></select>
+            </div>
+          </div>
+          <p id="template-help" class="hint">The first matching rule wins. If none match, Lode uses the default.</p>
+          <div class="actions">
+            <button id="template-add" type="button">Add template</button>
+            <button id="template-up" type="button">Move up</button>
+            <button id="template-down" type="button">Move down</button>
+            <button id="template-remove" class="quiet danger" type="button">Remove</button>
+          </div>
+          <div class="field">
+            <label for="template-name">Template name</label>
+            <input id="template-name" required />
+          </div>
+          <div class="field">
+            <label for="template-rules">URL rules</label>
+            <textarea id="template-rules" rows="3" spellcheck="false" placeholder="https://example.com/blog/" aria-describedby="rules-help"></textarea>
+            <p id="rules-help" class="hint">One URL prefix or /regular expression/ per line.</p>
+          </div>
+          <div class="split">
+            <div class="field">
+              <label for="template-filename">Filename template</label>
+              <input id="template-filename" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="template-folder">Folder template</label>
+              <input id="template-folder" spellcheck="false" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="template-frontmatter">Frontmatter</label>
+            <textarea id="template-frontmatter" rows="7" spellcheck="false" aria-describedby="frontmatter-help"></textarea>
+            <p id="frontmatter-help" class="hint">YAML without the opening and closing <code>---</code>.</p>
+          </div>
+          <div class="field">
+            <label for="template-body">Markdown body</label>
+            <textarea id="template-body" rows="6" spellcheck="false"></textarea>
+          </div>
+          <details class="disclosure">
+            <summary>Template variables</summary>
+            <p id="template-variables" class="hint"></p>
+          </details>
+          <details class="disclosure" open>
+            <summary>Live preview</summary>
+            <div class="flow">
+              <p id="preview-source" class="hint"></p>
+              <p id="preview-path" class="muted"></p>
+              <pre id="preview-markdown" class="preview"></pre>
+            </div>
+          </details>
+          <div class="actions">
+            <button type="submit" class="primary">Save templates</button>
+            <button id="template-import" type="button">Import JSON</button>
+            <button id="template-export" type="button">Export JSON</button>
+          </div>
+          <input id="template-file" type="file" accept=".json,application/json" hidden />
+          <p id="template-status" class="notice" role="status"></p>
+        </div>
+      </fieldset>
+    </form>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

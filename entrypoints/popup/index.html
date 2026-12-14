@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lode Web Clipper</title>
+  </head>
+  <body class="popup">
+    <header class="brand">
+      <img src="/icon/48.png" width="32" height="32" alt="" />
+      <h1>Lode Web Clipper</h1>
+      <button id="settings" class="quiet" type="button">Settings</button>
+    </header>
+    <p id="status" class="notice" role="status"></p>
+    <p id="capture-unavailable" class="notice" hidden>Open a web page to start clipping.</p>
+    <fieldset id="capture-controls" disabled>
+      <legend>Capture</legend>
+      <div class="flow">
+        <div class="capture-actions">
+          <button id="article" class="primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg>
+            Article
+          </button>
+          <button id="selection" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M9 9h6m-3 0v6"/></svg>
+            Selection
+          </button>
+          <button id="link" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l4-4m-6 7l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m5-2l1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(0 -1)"/></svg>
+            Link only
+          </button>
+        </div>
+        <details class="disclosure">
+          <summary>Capture options</summary>
+          <div class="flow">
+            <div class="field">
+              <label for="template">Template</label>
+              <select id="template"><option value="">Automatic</option></select>
+            </div>
+            <label class="checkbox"><input id="include-highlights" type="checkbox" checked /> Include saved highlights</label>
+          </div>
+        </details>
+      </div>
+    </fieldset>
+    <fieldset id="draft" hidden>
+      <legend id="draft-title">Draft</legend>
+      <div class="flow">
+        <p id="draft-source" class="hint"></p>
+        <div class="split">
+          <div class="field">
+            <label for="filename">Filename</label>
+            <input id="filename" type="text" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="draft-folder">Project subfolder</label>
+            <input id="draft-folder" type="text" autocomplete="off" placeholder="Project root" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="markdown">Markdown</label>
+          <textarea id="markdown" rows="7" spellcheck="false"></textarea>
+        </div>
+        <div class="actions draft-actions">
+          <button id="save" type="button" class="primary" aria-describedby="save-help">Save to Lode Notes…</button>
+          <button id="download" type="button">Download .md</button>
+        </div>
+        <p id="save-help" class="hint">Save the Markdown file in your Lode Notes project folder.</p>
+        <details class="disclosure">
+          <summary>More save options</summary>
+          <div class="flow">
+            <div class="actions">
+              <button id="download-images" type="button">ZIP with images</button>
+              <button id="apply-template" type="button" hidden>Rebuild from template</button>
+              <button id="discard" class="quiet danger" type="button">Discard draft</button>
+            </div>
+            <p class="hint">A new capture or rebuild replaces this draft.</p>
+          </div>
+        </details>
+      </div>
+    </fieldset>
+    <fieldset id="page-highlights" disabled>
+      <legend>Highlights <span id="highlight-count" class="count" hidden></span></legend>
+      <div class="flow">
+        <div class="actions">
+          <button id="highlight-add" type="button">Highlight selection</button>
+          <button id="highlights" type="button" disabled>Highlights only</button>
+        </div>
+        <details class="disclosure">
+          <summary>Manage highlights</summary>
+          <div class="flow">
+            <div class="actions">
+              <button id="highlight-restore" type="button" disabled>Restore on page</button>
+              <button id="highlight-auto" type="button" hidden>Auto-restore on this site</button>
+            </div>
+            <ul id="highlight-list" class="highlight-list" hidden></ul>
+          </div>
+        </details>
+      </div>
+    </fieldset>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
