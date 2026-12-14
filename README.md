@@ -35,6 +35,8 @@ On a web page, choose **Article**, **Selection**, or **Link only**, then edit th
 
 Lode Web Clipper has no account, telemetry, or server. Page extraction happens in your browser, and drafts, source URLs, highlights, and settings stay in local browser storage. **Save to Lode Notes…** uses your browser’s Downloads permission on supported browsers to show a save dialog for the Markdown file. Auto-restore and image ZIP exports ask for site access as needed; ZIP export fetches images directly from their hosts without cookies. You can revoke site access in your browser’s extension settings. Removing the extension clears its browser storage. For privacy questions, [open an issue](https://github.com/lode-notes/lode-web-clipper/issues).
 
+[Read the Lode Web Clipper privacy policy](https://lodenotes.com/privacy/#lode-web-clipper).
+
 ## Development
 
 `npm run dev` starts WXT. `npm run typecheck` checks TypeScript. To reproduce the Firefox submission package from a release’s source, install Node.js 22.17.0 (with its bundled npm), run `npm ci`, then `npm run zip -- -b firefox`. The ZIP is written to `.output/`. No credentials or environment variables are needed.
