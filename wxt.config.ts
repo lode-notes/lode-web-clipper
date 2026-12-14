@@ -1,4 +1,5 @@
 import { defineConfig } from 'wxt';
+import { extensionDependencies } from './build/extension-dependencies';
 
 export default defineConfig({
   manifestVersion: 3,
@@ -14,6 +15,7 @@ export default defineConfig({
           strict_min_version: '140.0',
           data_collection_permissions: { required: ['none'] },
         },
+        gecko_android: { strict_min_version: '142.0' },
       },
     }),
     icons: {
@@ -31,6 +33,8 @@ export default defineConfig({
       // WXT builds content scripts and extension pages in separate bundles.
       config.build ??= {};
       config.build.license = { fileName: `licenses/${entrypoint?.name ?? 'extension'}.txt` };
+      config.plugins ??= [];
+      config.plugins.push(extensionDependencies());
     },
   },
 });
