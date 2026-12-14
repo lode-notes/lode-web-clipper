@@ -4,7 +4,7 @@ Clip a web page, a selection, a link, or your saved highlights to Markdown for [
 
 ## Install
 
-Download your browser’s ZIP from [GitHub Releases](https://github.com/lode-notes/lode-web-clipper/releases/latest).
+Lode Web Clipper is currently awaiting submission to the browser extension stores. Until then, download your browser’s ZIP from [GitHub Releases](https://github.com/lode-notes/lode-web-clipper/releases/latest) and install it manually.
 
 | Browser | Install |
 | --- | --- |
@@ -24,7 +24,9 @@ Use Node.js 22.12 or later. Load `.output/chrome-mv3` as above. For other browse
 
 ## Clip and save
 
-On a web page, choose **Article**, **Selection**, or **Link only**, then edit the Markdown draft. Click **Save to Lode Notes…** and choose the folder you opened as a project in Lode Notes. The `.md` file is a note in that project. On Safari and Firefox for Android, move the downloaded file into your project folder using your file manager.
+On a web page, choose **Article**, **Selection**, or **Link only**, then edit the Markdown draft. Click **Save to Lode Notes…** and choose the folder you opened as a project in Lode Notes. The `.md` file is a note in that project. On Safari and Firefox for Android, move the downloaded file into your project folder using your file manager. If the note doesn't appear in **Files**, run **Refresh project** in Lode.
+
+See [Lode Docs](https://docs.lodenotes.com/import-export/web-clipper/) for the full setup and save workflow.
 
 - **Highlights:** Select text and choose **Highlight selection**, or use **Highlights only** to clip saved quotes. Open **Manage highlights** to remove quotes, restore them on the page, or enable auto-restore for a site.
 - **Templates:** Edit filename, folder, YAML frontmatter, and Markdown in **Settings → Clip templates**. The first matching URL prefix or `/regular expression/` wins. Override it under **Capture options**. **Rebuild from template** replaces the draft with the rendered capture.
