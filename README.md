@@ -4,7 +4,7 @@ Clip a web page, a selection, a link, or your saved highlights to Markdown for [
 
 ## Install
 
-Lode Web Clipper is currently awaiting submission to the browser extension stores. Until then, download your browser’s ZIP from [GitHub Releases](https://github.com/lode-notes/lode-web-clipper/releases/latest) and install it manually.
+Install Lode Web Clipper from [Firefox Add-ons](https://addons.mozilla.org/addon/lode-web-clipper/) or the [Chrome Web Store](https://chromewebstore.google.com/detail/lode-web-clipper/cnabdafhljmbbknampjiiefcipiejmng). For a manual install, download your browser’s ZIP from [GitHub Releases](https://github.com/lode-notes/lode-web-clipper/releases/latest).
 
 | Browser | Install |
 | --- | --- |
