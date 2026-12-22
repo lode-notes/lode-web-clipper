@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser';
 import { bundleAttachments, planAttachments } from '../../lib/attachments';
 import { downloadFile, markdownFile, takeClipExport } from '../../lib/download';
 import { highlightRegistration, hostPattern } from '../../lib/highlights';
+import { useHostPermissions } from '../../lib/host-permissions';
 import { noteFilename } from '../../lib/note-path';
 import '../../assets/shared.css';
 
@@ -18,14 +19,17 @@ async function prepareRestore(site: string) {
   detail.textContent = `Allow Lode to restore highlights when you revisit ${url.hostname}.`;
   button.textContent = 'Allow auto-restore';
   return async () => {
-    if (!await browser.permissions.request({ origins: registration.matches })) {
-      throw new Error('Site access was not granted. You can still restore highlights manually.');
-    }
-    try {
-      await browser.scripting.registerContentScripts([registration]);
-    } catch (error) {
-      if (!(await browser.scripting.getRegisteredContentScripts({ ids: [registration.id] })).length) throw error;
-    }
+    await useHostPermissions(
+      registration.matches,
+      'Site access was not granted. You can still restore highlights manually.',
+      async () => {
+        try {
+          await browser.scripting.registerContentScripts([registration]);
+        } catch (error) {
+          if (!(await browser.scripting.getRegisteredContentScripts({ ids: [registration.id] })).length) throw error;
+        }
+      },
+    );
     button.hidden = true;
     status.textContent = 'Automatic restoration is on. You can close this tab.';
   };
@@ -47,11 +51,14 @@ async function prepareDownload(id: string) {
   detail.textContent = `Allow access to image sites to bundle ${filename} and its images. Unpack the ZIP into your Lode Notes project folder.`;
   button.textContent = 'Download ZIP';
   return async () => {
-    if (!await browser.permissions.request({ origins: plan.origins })) {
-      throw new Error('Image site access was not granted. Use Download .md in the popup to keep the original links.');
-    }
-    status.textContent = 'Downloading images…';
-    const bundle = await bundleAttachments(draft.markdown, draft.filename, draft.folder ?? '', plan);
+    const bundle = await useHostPermissions(
+      plan.origins,
+      'Image site access was not granted. Use Download .md in the popup to keep the original links.',
+      () => {
+        status.textContent = 'Downloading images…';
+        return bundleAttachments(draft.markdown, draft.filename, draft.folder ?? '', plan);
+      },
+    );
     downloadFile(bundle.file, bundle.filename);
     status.textContent = `ZIP ready: ${bundle.attached} attached, ${bundle.skipped} left as links.`;
   };

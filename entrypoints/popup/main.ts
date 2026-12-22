@@ -6,6 +6,7 @@ import {
   addHighlight, formatHighlights, highlightPage, highlightRegistration, hostPattern,
   readHighlights, removeHighlight, type HighlightResponse,
 } from '../../lib/highlights';
+import { releaseUnusedHostPermissions } from '../../lib/host-permissions';
 import { normalizeFolder, noteFilename } from '../../lib/note-path';
 import { clipTemplates, destination, latestDraft } from '../../lib/storage';
 import { defaultTemplates, renderTemplate, selectTemplate } from '../../lib/templates';
@@ -147,10 +148,14 @@ function showAutoRestore() {
 }
 
 async function toggleAutoRestore() {
-  if (!registration) return;
+  const site = registration;
+  if (!site) return;
   if (autoEnabled) {
-    await browser.scripting.unregisterContentScripts({ ids: [registration.id] });
-    autoEnabled = false;
+    await releaseUnusedHostPermissions(site.matches, async () => {
+      await browser.scripting.unregisterContentScripts({ ids: [site.id] });
+      autoEnabled = false;
+      showAutoRestore();
+    });
   } else {
     const tab = await activeWebTab();
     if (highlightPage(tab.url) !== currentPage) throw new Error('The page changed. Reopen the clipper on the new page.');
@@ -158,7 +163,6 @@ async function toggleAutoRestore() {
     await browser.tabs.create({ url: browser.runtime.getURL(`/site-access.html?site=${origin}`) });
     return;
   }
-  showAutoRestore();
   status.textContent = 'Auto-restore is off for this site.';
 }
 
