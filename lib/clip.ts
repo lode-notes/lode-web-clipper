@@ -1,6 +1,6 @@
 export const pageCaptureModes = ['article', 'selection', 'link'] as const;
 export const captureModes = [...pageCaptureModes, 'highlights'] as const;
-export type CaptureMode = (typeof captureModes)[number];
+export type CaptureMode = (typeof captureModes)[number] | 'captions';
 
 export interface ClipMetadata {
   title: string;

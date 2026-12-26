@@ -28,6 +28,7 @@ On a web page, choose **Article**, **Selection**, or **Link only**, then edit th
 
 See [Lode Docs](https://docs.lodenotes.com/import-export/web-clipper/) for the full setup and save workflow.
 
+- **Captions:** Open the clipper on a video page and click **Captions** when available. Choose a video or caption track if offered. The draft is one Markdown note with the video title, its link, and searchable captions. Timestamp links seek on supported video links, including YouTube watch pages and direct video files. On other pages they may only open the source page. On YouTube, try opening **Show transcript** first if the button is missing.
 - **Highlights:** Select text and choose **Highlight selection**, or use **Highlights only** to clip saved quotes. Open **Manage highlights** to remove quotes, restore them on the page, or enable auto-restore for a site.
 - **Templates:** Edit filename, folder, YAML frontmatter, and Markdown in **Settings → Clip templates**. The first matching URL prefix or `/regular expression/` wins. Override it under **Capture options**. **Rebuild from template** replaces the draft with the rendered capture.
 - **Project subfolder:** Set a default in **Settings**, use a template, or edit it in the draft. Save instructions show the suggested folder, and image ZIPs use it for the note and its images.

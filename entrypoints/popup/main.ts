@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser';
 import { activeWebTab, captureActiveTab, sendToPage } from '../../lib/active-tab';
-import { captureModes, type CaptureMode, type Draft } from '../../lib/clip';
+import type { CaptionChoice, CaptionRequest } from '../../lib/captions';
+import { captureModes, type CaptureResponse, type Draft } from '../../lib/clip';
 import { downloadFile, markdownFile, openClipExport } from '../../lib/download';
 import {
   addHighlight, formatHighlights, highlightPage, highlightRegistration, hostPattern,
@@ -13,6 +14,8 @@ import { defaultTemplates, renderTemplate, selectTemplate } from '../../lib/temp
 import '../../assets/shared.css';
 
 const captureControls = document.querySelector<HTMLFieldSetElement>('#capture-controls')!;
+const captionActions = document.querySelector<HTMLDivElement>('#caption-actions')!;
+const captionTrack = document.querySelector<HTMLSelectElement>('#caption-track')!;
 const highlightControls = document.querySelector<HTMLFieldSetElement>('#page-highlights')!;
 const highlightList = document.querySelector<HTMLUListElement>('#highlight-list')!;
 const highlightCount = document.querySelector<HTMLSpanElement>('#highlight-count')!;
@@ -31,6 +34,7 @@ const status = document.querySelector<HTMLParagraphElement>('#status')!;
 let templates = defaultTemplates;
 let draft: Draft | null = null;
 let currentPage: string | undefined;
+let captionTab: Awaited<ReturnType<typeof activeWebTab>> | undefined;
 let registration: Awaited<ReturnType<typeof highlightRegistration>> | undefined;
 let autoEnabled = false;
 
@@ -70,7 +74,7 @@ async function run(action: () => Promise<void>) {
 async function render(capture: NonNullable<Draft['capture']>) {
   const settings = await destination.getValue();
   const saved = await readHighlights(highlightPage(capture.clip.metadata.source));
-  capture.includeHighlights = capture.mode === 'highlights' || includeHighlights.checked;
+  capture.includeHighlights = capture.mode !== 'captions' && (capture.mode === 'highlights' || includeHighlights.checked);
   if (capture.mode === 'highlights' && !saved.length) throw new Error('There are no saved highlights on this page.');
   const template = selectTemplate(templates, capture.clip.metadata.source, templateChoice.value);
   const rendered = renderTemplate(template, capture, settings.folder, formatHighlights(saved));
@@ -79,11 +83,34 @@ async function render(capture: NonNullable<Draft['capture']>) {
   status.textContent = `Draft ready: ${template.name}.`;
 }
 
-async function capture(mode: CaptureMode) {
+async function capture(mode: (typeof captureModes)[number]) {
   status.textContent = 'Capturing…';
   const clip = await captureActiveTab(mode === 'highlights' ? 'link' : mode);
   if (mode === 'highlights') clip.content = '';
   await render({ clip, mode, captured: new Date().toISOString(), templateId: '', includeHighlights: true });
+}
+
+async function showCaptionChoices(tab: Awaited<ReturnType<typeof activeWebTab>>) {
+  const request: CaptionRequest = { type: 'caption-choices' };
+  const result = await sendToPage<{ page: string; choices: CaptionChoice[] }>(
+    tab.id, '/content-scripts/captions.js', request,
+  ).catch(() => null);
+  if (result?.page !== tab.url || !result.choices.length) return;
+  captionTrack.replaceChildren(...result.choices.map(({ id, title, language }) =>
+    new Option(language ? `${title} — ${language}` : title, id)));
+  captionTrack.hidden = result.choices.length === 1;
+  captionTab = tab;
+  captionActions.hidden = false;
+}
+
+async function clipCaptions() {
+  const tab = await activeWebTab();
+  if (tab.id !== captionTab?.id || tab.url !== captionTab.url) throw new Error('The page changed. Reopen the clipper on the new page.');
+  status.textContent = 'Reading captions…';
+  const request: CaptionRequest = { type: 'capture-captions', id: captionTrack.value, page: tab.url };
+  const result = await sendToPage<CaptureResponse>(tab.id, '/content-scripts/captions.js', request);
+  if ('error' in result) throw new Error(result.error);
+  await render({ clip: result.clip, mode: 'captions', captured: new Date().toISOString(), templateId: '', includeHighlights: false });
 }
 
 function storeEdits() {
@@ -202,6 +229,7 @@ async function downloadWithImages() {
 for (const mode of captureModes) {
   document.getElementById(mode)!.addEventListener('click', () => void run(() => capture(mode)));
 }
+document.getElementById('captions')!.addEventListener('click', () => void run(clipCaptions));
 for (const field of [filename, folder, markdown]) field.addEventListener('input', storeEdits);
 document.getElementById('settings')!.addEventListener('click', () => {
   void browser.runtime.openOptionsPage().catch(report);
@@ -238,6 +266,7 @@ void run(async () => {
     return;
   }
   currentPage = highlightPage(tab.url);
+  void showCaptionChoices(tab);
   await showHighlights(currentPage);
   if (typeof browser.scripting.getRegisteredContentScripts === 'function') {
     const candidate = await highlightRegistration(hostPattern(new URL(tab.url)));

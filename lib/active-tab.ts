@@ -9,7 +9,7 @@ export async function activeWebTab() {
   return { id: tab.id, url: tab.url, title: tab.title ?? '' };
 }
 
-type PageScript = '/content-scripts/capture.js' | '/content-scripts/highlight.js';
+type PageScript = '/content-scripts/capture.js' | '/content-scripts/captions.js' | '/content-scripts/highlight.js';
 
 export async function sendToPage<Response>(tabId: number, script: PageScript, request: object): Promise<Response> {
   const send = async () => {
