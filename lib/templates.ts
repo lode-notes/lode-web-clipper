@@ -99,7 +99,7 @@ export function renderTemplate(
     Object.hasOwn(values, name) ? values[name as keyof typeof values] || '' : token,
   );
   let body = expand(template.body).replace(/^(?:[ \t]*\r?\n)+/, '').trimEnd();
-  if (capture.mode === 'captions' && !/\{\{\s*content\s*\}\}/.test(template.body)) {
+  if (['captions', 'sections', 'full-page'].includes(capture.mode) && !/\{\{\s*content\s*\}\}/.test(template.body)) {
     body = [body, values.content].filter(Boolean).join('\n\n');
   }
   if (values.highlights && !/\{\{\s*highlights\s*\}\}/.test(template.body)) {

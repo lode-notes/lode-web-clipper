@@ -1,8 +1,9 @@
 import { makeLinkClip, type Draft } from '../../lib/clip';
+import { clearClipHistory } from '../../lib/clip-history';
 import { downloadFile } from '../../lib/download';
 import { formatHighlights, highlightPage, readHighlights } from '../../lib/highlights';
 import { normalizeFolder } from '../../lib/note-path';
-import { clipTemplates, destination, latestDraft } from '../../lib/storage';
+import { captureSettings, clipTemplates, destination, latestDraft } from '../../lib/storage';
 import { defaultTemplate, defaultTemplates, renderTemplate, templateVariables, validateTemplates } from '../../lib/templates';
 import '../../assets/shared.css';
 
@@ -10,6 +11,13 @@ const form = document.querySelector<HTMLFormElement>('#destination')!;
 const fields = document.querySelector<HTMLFieldSetElement>('#destination-fields')!;
 const folder = document.querySelector<HTMLInputElement>('#folder')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
+const captureForm = document.querySelector<HTMLFormElement>('#capture-settings')!;
+const captureFields = document.querySelector<HTMLFieldSetElement>('#capture-settings-fields')!;
+const captureStatus = document.querySelector<HTMLParagraphElement>('#capture-settings-status')!;
+const pageChrome = document.querySelector<HTMLInputElement>('#page-chrome')!;
+const attachmentFolder = document.querySelector<HTMLInputElement>('#attachment-folder')!;
+const screenshotColor = document.querySelector<HTMLInputElement>('#screenshot-color')!;
+const clipSuggestions = document.querySelector<HTMLInputElement>('#clip-suggestions')!;
 const templateForm = document.querySelector<HTMLFormElement>('#templates')!;
 const templateFields = document.querySelector<HTMLFieldSetElement>('#template-fields')!;
 const templateList = document.querySelector<HTMLSelectElement>('#template-list')!;
@@ -70,6 +78,43 @@ async function save() {
     fields.disabled = false;
   }
 }
+
+void captureSettings.getValue().then((settings) => {
+  pageChrome.checked = settings.includePageChrome;
+  attachmentFolder.value = settings.attachmentFolder;
+  screenshotColor.value = settings.screenshotColor;
+  clipSuggestions.checked = settings.suggestions;
+  captureFields.disabled = false;
+}).catch(() => { captureStatus.textContent = 'Could not load capture settings.'; });
+
+async function updateCaptureSettings(action: () => Promise<void>, message: string) {
+  captureFields.disabled = true;
+  try {
+    await action();
+    captureStatus.textContent = message;
+  } catch (error) {
+    captureStatus.textContent = error instanceof Error ? error.message : 'Could not update capture settings.';
+  } finally {
+    captureFields.disabled = false;
+  }
+}
+
+captureForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  void updateCaptureSettings(async () => {
+    const normalized = normalizeFolder(attachmentFolder.value);
+    await captureSettings.setValue({
+      includePageChrome: pageChrome.checked,
+      attachmentFolder: normalized,
+      screenshotColor: screenshotColor.value,
+      suggestions: clipSuggestions.checked,
+    });
+    attachmentFolder.value = normalized;
+  }, 'Capture settings saved.');
+});
+document.getElementById('clear-history')!.addEventListener('click', () => {
+  void updateCaptureSettings(clearClipHistory, 'Clip history cleared.');
+});
 
 function refreshPreview() {
   try {

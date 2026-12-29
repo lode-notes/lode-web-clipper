@@ -30,6 +30,28 @@
         </div>
       </fieldset>
     </form>
+    <form id="capture-settings">
+      <fieldset id="capture-settings-fields" disabled>
+        <legend>Capture and attachments</legend>
+        <div class="flow">
+          <label class="checkbox"><input id="page-chrome" type="checkbox" /> Include site headers, navigation, and footers in Full page</label>
+          <div class="field">
+            <label for="attachment-folder">Default attachment subfolder</label>
+            <input id="attachment-folder" type="text" placeholder="attachments" />
+          </div>
+          <div class="field">
+            <label for="screenshot-color">Default screenshot pen color</label>
+            <input id="screenshot-color" type="color" />
+          </div>
+          <label class="checkbox"><input id="clip-suggestions" type="checkbox" /> Suggest folders and tags from saved clips</label>
+          <div class="actions">
+            <button type="submit" class="primary">Save capture settings</button>
+            <button id="clear-history" class="quiet" type="button">Clear clip history</button>
+            <p id="capture-settings-status" class="notice" role="status"></p>
+          </div>
+        </div>
+      </fieldset>
+    </form>
     <form id="templates">
       <fieldset id="template-fields" disabled>
         <legend>Clip templates</legend>

@@ -1,19 +1,22 @@
 import { browser } from 'wxt/browser';
 import { activeWebTab, captureActiveTab, sendToPage } from '../../lib/active-tab';
 import type { CaptionChoice, CaptionRequest } from '../../lib/captions';
-import { captureModes, type CaptureResponse, type Draft } from '../../lib/clip';
-import { downloadFile, markdownFile, openClipExport } from '../../lib/download';
+import { captureModes, type CaptureResponse, type Draft, type SectionResponse } from '../../lib/clip';
+import { addClipTag, clipTags, rememberClip, suggestFromClips } from '../../lib/clip-history';
+import { downloadFile, markdownFile, openAttachment, openClipExport } from '../../lib/download';
 import {
   addHighlight, formatHighlights, highlightPage, highlightRegistration, hostPattern,
   readHighlights, removeHighlight, type HighlightResponse,
 } from '../../lib/highlights';
 import { releaseUnusedHostPermissions } from '../../lib/host-permissions';
 import { normalizeFolder, noteFilename } from '../../lib/note-path';
-import { clipTemplates, destination, latestDraft } from '../../lib/storage';
+import { captureSettings, clipTemplates, destination, latestDraft } from '../../lib/storage';
 import { defaultTemplates, renderTemplate, selectTemplate } from '../../lib/templates';
 import '../../assets/shared.css';
 
 const captureControls = document.querySelector<HTMLFieldSetElement>('#capture-controls')!;
+const attachmentControls = document.querySelector<HTMLFieldSetElement>('#attachment-controls')!;
+const screenshot = document.querySelector<HTMLButtonElement>('#screenshot')!;
 const captionActions = document.querySelector<HTMLDivElement>('#caption-actions')!;
 const captionTrack = document.querySelector<HTMLSelectElement>('#caption-track')!;
 const highlightControls = document.querySelector<HTMLFieldSetElement>('#page-highlights')!;
@@ -30,6 +33,9 @@ const folder = document.querySelector<HTMLInputElement>('#draft-folder')!;
 const markdown = document.querySelector<HTMLTextAreaElement>('#markdown')!;
 const rebuild = document.querySelector<HTMLButtonElement>('#apply-template')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
+const sections = document.querySelector<HTMLButtonElement>('#sections')!;
+const suggestedFolders = document.querySelector<HTMLDivElement>('#suggested-folders')!;
+const suggestedTags = document.querySelector<HTMLDivElement>('#suggested-tags')!;
 
 let templates = defaultTemplates;
 let draft: Draft | null = null;
@@ -53,10 +59,41 @@ function showDraft(value: Draft | null, defaultFolder = '') {
   filename.value = value?.filename ?? '';
   folder.value = value?.folder ?? defaultFolder;
   markdown.value = value?.markdown ?? '';
+  void showSuggestions().catch(() => {});
+}
+
+async function showSuggestions() {
+  const value = draft;
+  suggestedFolders.hidden = suggestedTags.hidden = true;
+  if (!value?.source) return;
+  const { folders, tags } = await suggestFromClips(value.source);
+  if (draft !== value) return;
+  function fill(container: HTMLDivElement, values: string[], apply: (value: string) => void) {
+    container.querySelector('.actions')!.replaceChildren(...values.map((value) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = value || 'Project root';
+      button.addEventListener('click', () => {
+        try {
+          apply(value);
+          storeEdits();
+          void showSuggestions().catch(() => {});
+        } catch (error) {
+          report(error);
+        }
+      });
+      return button;
+    }));
+    container.hidden = !values.length;
+  }
+  fill(suggestedFolders, folders.filter((value) => value !== folder.value), (value) => { folder.value = value; });
+  const existing = new Set(clipTags(markdown.value));
+  fill(suggestedTags, tags.filter((tag) => !existing.has(tag)), (tag) => { markdown.value = addClipTag(markdown.value, tag); });
 }
 
 async function run(action: () => Promise<void>) {
   captureControls.disabled = true;
+  attachmentControls.disabled = true;
   highlightControls.disabled = true;
   editor.disabled = true;
   status.textContent = '';
@@ -66,6 +103,7 @@ async function run(action: () => Promise<void>) {
     report(error);
   } finally {
     captureControls.disabled = !currentPage;
+    attachmentControls.disabled = false;
     highlightControls.disabled = !currentPage;
     editor.disabled = false;
   }
@@ -85,9 +123,34 @@ async function render(capture: NonNullable<Draft['capture']>) {
 
 async function capture(mode: (typeof captureModes)[number]) {
   status.textContent = 'Capturing…';
-  const clip = await captureActiveTab(mode === 'highlights' ? 'link' : mode);
+  const settings = await captureSettings.getValue();
+  const clip = await captureActiveTab(mode === 'highlights' ? 'link' : mode, settings.includePageChrome);
   if (mode === 'highlights') clip.content = '';
   await render({ clip, mode, captured: new Date().toISOString(), templateId: '', includeHighlights: true });
+}
+
+async function pickSections() {
+  const tab = await activeWebTab();
+  const result = await sendToPage<SectionResponse>(tab.id, '/content-scripts/capture.js', {
+    type: 'sections-pick', page: tab.url,
+  }).catch(() => { throw new Error('This page does not allow section picking.'); });
+  if ('error' in result) throw new Error(result.error);
+  if ('picking' in result) {
+    window.close();
+    return;
+  }
+  await render({ clip: result.clip, mode: 'sections', captured: new Date().toISOString(), templateId: '', includeHighlights: true });
+  await browser.tabs.sendMessage(tab.id, { type: 'sections-clear', page: tab.url }, { frameId: 0 }).catch(() => {});
+  sections.textContent = 'Pick sections';
+}
+
+async function captureScreenshot() {
+  const tab = await activeWebTab();
+  const image = await browser.tabs.captureVisibleTab(tab.windowId, { format: 'jpeg', quality: 92 });
+  const current = await activeWebTab();
+  if (current.id !== tab.id || current.url !== tab.url) throw new Error('The page changed while capturing the screenshot.');
+  if (!image) throw new Error('This browser could not capture the visible tab.');
+  await openAttachment({ kind: 'screenshot', image, title: tab.title });
 }
 
 async function showCaptionChoices(tab: Awaited<ReturnType<typeof activeWebTab>>) {
@@ -201,6 +264,7 @@ async function saveToLodeNotes() {
   if (import.meta.env.SAFARI || (import.meta.env.FIREFOX && (await browser.runtime.getPlatformInfo()).os === 'android')) {
     const location = subfolder ? `${subfolder} inside your Lode Notes project` : 'your Lode Notes project folder';
     downloadFile(markdownFile(text), name);
+    await rememberClip(draft?.source ?? '', subfolder, text).catch(() => {});
     status.textContent = `Move the downloaded note to ${location}.`;
     return;
   }
@@ -214,7 +278,13 @@ function requiredMarkdown() {
 }
 
 async function downloadMarkdown() {
-  downloadFile(markdownFile(requiredMarkdown()), noteFilename(filename.value));
+  const text = requiredMarkdown();
+  downloadFile(markdownFile(text), noteFilename(filename.value));
+  try {
+    await rememberClip(draft?.source ?? '', normalizeFolder(folder.value), text);
+  } catch {
+    // A standalone download still works when its suggested project folder is invalid.
+  }
 }
 
 async function downloadWithImages() {
@@ -229,6 +299,12 @@ async function downloadWithImages() {
 for (const mode of captureModes) {
   document.getElementById(mode)!.addEventListener('click', () => void run(() => capture(mode)));
 }
+sections.addEventListener('click', () => void run(pickSections));
+screenshot.addEventListener('click', () => void run(captureScreenshot));
+document.getElementById('pdf')!.addEventListener('click', () => void run(async () => {
+  const tab = await activeWebTab().catch(() => null);
+  await openAttachment({ kind: 'pdf', source: tab?.url, title: tab?.title ?? '' });
+}));
 document.getElementById('captions')!.addEventListener('click', () => void run(clipCaptions));
 for (const field of [filename, folder, markdown]) field.addEventListener('input', storeEdits);
 document.getElementById('settings')!.addEventListener('click', () => {
@@ -266,6 +342,10 @@ void run(async () => {
     return;
   }
   currentPage = highlightPage(tab.url);
+  screenshot.disabled = typeof browser.tabs.captureVisibleTab !== 'function';
+  void browser.tabs.sendMessage(tab.id, { type: 'sections-status' }, { frameId: 0 }).then((result) => {
+    if (result?.ready) sections.textContent = 'Clip sections';
+  }).catch(() => {});
   void showCaptionChoices(tab);
   await showHighlights(currentPage);
   if (typeof browser.scripting.getRegisteredContentScripts === 'function') {

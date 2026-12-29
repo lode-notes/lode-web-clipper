@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser';
 import { bundleAttachments, planAttachments } from '../../lib/attachments';
-import { downloadFile, markdownFile, takeClipExport } from '../../lib/download';
+import { rememberClip } from '../../lib/clip-history';
+import { downloadFile, markdownFile, saveProjectFile, takeClipExport } from '../../lib/download';
 import { highlightRegistration, hostPattern } from '../../lib/highlights';
 import { useHostPermissions } from '../../lib/host-permissions';
 import { noteFilename } from '../../lib/note-path';
@@ -46,6 +47,7 @@ async function prepareDownload(id: string) {
     button.textContent = 'Download .md';
     return async () => {
       downloadFile(markdownFile(draft.markdown), filename);
+      await rememberClip(draft.source, draft.folder ?? '', draft.markdown).catch(() => {});
     };
   }
   detail.textContent = `Allow access to image sites to bundle ${filename} and its images. Unpack the ZIP into your Lode Notes project folder.`;
@@ -60,6 +62,7 @@ async function prepareDownload(id: string) {
       },
     );
     downloadFile(bundle.file, bundle.filename);
+    await rememberClip(draft.source, draft.folder ?? '', draft.markdown).catch(() => {});
     status.textContent = `ZIP ready: ${bundle.attached} attached, ${bundle.skipped} left as links.`;
   };
 }
@@ -75,14 +78,9 @@ async function prepareSave(id: string) {
   button.textContent = 'Save .md';
   const file = markdownFile(draft.markdown);
   return async () => {
-    // Keep the file in this tab so it stays available when the popup closes.
-    const url = URL.createObjectURL(file);
-    try {
-      await browser.downloads.download({ url, filename, saveAs: true, conflictAction: 'uniquify' });
-      status.textContent = 'Check your browser’s downloads for the save status.';
-    } finally {
-      window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    }
+    await saveProjectFile(file, filename);
+    await rememberClip(draft.source, draft.folder ?? '', draft.markdown).catch(() => {});
+    status.textContent = 'Check your browser’s downloads for the save status.';
   };
 }
 

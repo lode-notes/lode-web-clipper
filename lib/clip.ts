@@ -1,6 +1,6 @@
-export const pageCaptureModes = ['article', 'selection', 'link'] as const;
+export const pageCaptureModes = ['article', 'full-page', 'selection', 'link'] as const;
 export const captureModes = [...pageCaptureModes, 'highlights'] as const;
-export type CaptureMode = (typeof captureModes)[number] | 'captions';
+export type CaptureMode = (typeof captureModes)[number] | 'captions' | 'sections';
 
 export interface ClipMetadata {
   title: string;
@@ -33,9 +33,11 @@ export interface Draft {
 export interface CaptureRequest {
   type: 'capture';
   mode: (typeof pageCaptureModes)[number];
+  includePageChrome?: boolean;
 }
 
 export type CaptureResponse = { clip: Clip } | { error: string };
+export type SectionResponse = CaptureResponse | { picking: true };
 
 export function makeLinkClip(source: string, title: string): Clip {
   return {

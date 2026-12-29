@@ -6,7 +6,7 @@ export async function activeWebTab() {
   if (tab?.id === undefined || !tab.url || !/^https?:\/\//i.test(tab.url)) {
     throw new Error('Open a web page to clip it.');
   }
-  return { id: tab.id, url: tab.url, title: tab.title ?? '' };
+  return { id: tab.id, url: tab.url, title: tab.title ?? '', windowId: tab.windowId };
 }
 
 type PageScript = '/content-scripts/capture.js' | '/content-scripts/captions.js' | '/content-scripts/highlight.js';
@@ -25,9 +25,9 @@ export async function sendToPage<Response>(tabId: number, script: PageScript, re
   }
 }
 
-export async function captureActiveTab(mode: CaptureRequest['mode']): Promise<Clip> {
+export async function captureActiveTab(mode: CaptureRequest['mode'], includePageChrome?: boolean): Promise<Clip> {
   const { id, url, title } = await activeWebTab();
-  const request: CaptureRequest = { type: 'capture', mode };
+  const request: CaptureRequest = { type: 'capture', mode, includePageChrome };
 
   let response: CaptureResponse;
   try {

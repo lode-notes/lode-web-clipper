@@ -1,6 +1,6 @@
 # Lode Web Clipper
 
-Clip a web page, a selection, a link, or your saved highlights to Markdown for [Lode Notes](https://github.com/lode-notes/lode). Edit the draft in the popup and save it as a local note.
+Capture web pages, selected sections, links, or saved highlights as editable Markdown for [Lode Notes](https://github.com/lode-notes/lode). You can also save PDFs and annotated screenshots as project attachments.
 
 ## Install
 
@@ -29,14 +29,19 @@ On a web page, choose **Article**, **Selection**, or **Link only**, then edit th
 See [Lode Docs](https://docs.lodenotes.com/import-export/web-clipper/) for the full setup and save workflow.
 
 - **Captions (added after v0.1.2):** Open the clipper on a video page and click **Captions** when available. Choose a video or caption track if offered. The draft is one Markdown note with the video title, its link, and searchable captions. Timestamp links seek on supported video links, including YouTube watch pages and direct video files. On other pages they may only open the source page. On YouTube, try opening **Show transcript** first if the button is missing. See [Save and search video captions](https://docs.lodenotes.com/import-export/web-clipper/#save-and-search-video-captions) for Lode’s search requirements.
+- **Full page:** Capture the page’s loaded content as Markdown. To omit site headers, navigation, and footers outside the main content, use **Settings → Capture and attachments**.
+- **Pick sections:** Choose **Pick sections** in the popup. Select each passage on the page and click **Add selection**. Choose **Done**, reopen the popup, and choose **Clip sections** to make one note in the order you picked the passages.
+- **Save PDF:** On an open web PDF, choose **Save PDF → Load PDF from browser tab** and allow site access. For a local PDF or a site that requires sign-in, choose a downloaded PDF file. Save it to your project’s attachment folder.
+- **Markup screenshot:** Capture the visible area of the active tab. Draw on it, change the pen color or width, and undo strokes before saving it as a PNG attachment.
 - **Highlights:** Select text and choose **Highlight selection**, or use **Highlights only** to clip saved quotes. Open **Manage highlights** to remove quotes, restore them on the page, or enable auto-restore for a site.
 - **Templates:** Edit filename, folder, YAML frontmatter, and Markdown in **Settings → Clip templates**. The first matching URL prefix or `/regular expression/` wins. Override it under **Capture options**. **Rebuild from template** replaces the draft with the rendered capture.
 - **Project subfolder:** Set a default in **Settings**, use a template, or edit it in the draft. Save instructions show the suggested folder, and image ZIPs use it for the note and its images.
+- **Suggestions:** As you save or export notes, the clipper learns the project subfolders and YAML tags you use, with more weight given to saves from the current site. Select a suggestion to apply it to the draft. **Settings → Capture and attachments** lets you turn suggestions off, clear the history, and set the default attachment subfolder and screenshot pen color.
 - **Downloads:** Use **Download .md** to keep a standalone copy. **More save options → ZIP with images** bundles the note and available web images. Unpack it at the project root. Unavailable images keep their original links.
 
 ## Privacy
 
-Lode Web Clipper has no account, telemetry, or server. Page extraction happens in your browser, and drafts, source URLs, highlights, and settings stay in local browser storage. **Save to Lode Notes…** uses your browser’s Downloads permission on supported browsers to show a save dialog for the Markdown file. Auto-restore and image ZIP exports ask for site access as needed; ZIP export fetches images directly from their hosts without cookies. You can revoke site access in your browser’s extension settings. Removing the extension clears its browser storage. For privacy questions, [open an issue](https://github.com/lode-notes/lode-web-clipper/issues).
+Lode Web Clipper has no account, telemetry, or server. Page extraction and screenshot editing happen in your browser. Drafts, source URLs, highlights, clip history, and settings stay in browser storage. Note and attachment saves use the Downloads permission on supported browsers. Auto-restore, image ZIP exports, and loading PDFs from the web ask for site access as needed. Image and PDF fetches go directly to their hosts without cookies. You can revoke site access in your browser’s extension settings. Removing the extension clears its browser storage. For privacy questions, [open an issue](https://github.com/lode-notes/lode-web-clipper/issues).
 
 [Read the Lode Web Clipper privacy policy](https://lodenotes.com/privacy/#lode-web-clipper).
 

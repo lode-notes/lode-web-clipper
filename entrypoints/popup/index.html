@@ -30,6 +30,10 @@
             Link only
           </button>
         </div>
+        <div class="actions">
+          <button id="full-page" type="button">Full page</button>
+          <button id="sections" type="button">Pick sections</button>
+        </div>
         <div id="caption-actions" class="actions" hidden>
           <select id="caption-track" aria-label="Video and caption track" hidden></select>
           <button id="captions" type="button">Captions</button>
@@ -46,6 +50,13 @@
         </details>
       </div>
     </fieldset>
+    <fieldset id="attachment-controls" disabled>
+      <legend>Attachments</legend>
+      <div class="actions">
+        <button id="pdf" type="button">Save PDF</button>
+        <button id="screenshot" type="button" disabled>Markup screenshot</button>
+      </div>
+    </fieldset>
     <fieldset id="draft" hidden>
       <legend id="draft-title">Draft</legend>
       <div class="flow">
@@ -60,9 +71,17 @@
             <input id="draft-folder" type="text" autocomplete="off" placeholder="Project root" />
           </div>
         </div>
+        <div id="suggested-folders" class="flow" hidden>
+          <p class="hint">Suggested folders</p>
+          <div class="actions"></div>
+        </div>
         <div class="field">
           <label for="markdown">Markdown</label>
           <textarea id="markdown" rows="7" spellcheck="false"></textarea>
+        </div>
+        <div id="suggested-tags" class="flow" hidden>
+          <p class="hint">Suggested tags</p>
+          <div class="actions"></div>
         </div>
         <div class="actions draft-actions">
           <button id="save" type="button" class="primary" aria-describedby="save-help">Save to Lode Notes…</button>

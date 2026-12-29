@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Save attachment · Lode Web Clipper</title>
+  </head>
+  <body class="options">
+    <header class="brand">
+      <img src="/icon/48.png" width="40" height="40" alt="" />
+      <h1 id="title">Save attachment</h1>
+    </header>
+    <main class="card flow" style="padding:16px">
+      <div id="pdf-input" class="flow" hidden>
+        <div class="field">
+          <label for="pdf-file">Choose a PDF file</label>
+          <input id="pdf-file" type="file" accept="application/pdf,.pdf" />
+        </div>
+        <button id="load-pdf" type="button" hidden>Load PDF from browser tab</button>
+      </div>
+      <div id="markup" class="flow" hidden>
+        <div class="actions">
+          <label>Pen color <input id="color" type="color" /></label>
+          <label>Pen width <input id="width" type="range" min="2" max="28" value="6" /></label>
+          <button id="undo" type="button" disabled>Undo</button>
+        </div>
+        <canvas id="canvas" aria-label="Screenshot annotation canvas" style="display:block;max-width:100%;height:auto;touch-action:none;cursor:crosshair"></canvas>
+      </div>
+      <div class="field">
+        <label for="filename">Filename</label>
+        <input id="filename" type="text" autocomplete="off" />
+      </div>
+      <div class="actions">
+        <button id="save" class="primary" type="button" disabled>Save attachment…</button>
+      </div>
+      <p id="destination" class="hint"></p>
+      <p id="status" class="notice" role="status"></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
