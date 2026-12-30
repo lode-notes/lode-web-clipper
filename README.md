@@ -28,11 +28,17 @@ On a web page, choose **Article**, **Selection**, or **Link only**, then edit th
 
 See [Lode Docs](https://docs.lodenotes.com/import-export/web-clipper/) for the full setup and save workflow.
 
-- **Captions (added after v0.1.2):** Open the clipper on a video page and click **Captions** when available. Choose a video or caption track if offered. The draft is one Markdown note with the video title, its link, and searchable captions. Timestamp links seek on supported video links, including YouTube watch pages and direct video files. On other pages they may only open the source page. On YouTube, try opening **Show transcript** first if the button is missing. See [Save and search video captions](https://docs.lodenotes.com/import-export/web-clipper/#save-and-search-video-captions) for Lode’s search requirements.
+## New in Web Clipper 0.2.0
+
+Web Clipper 0.2.0 adds the capture and attachment features below.
+
+- **Captions:** Open the clipper on a video page and click **Captions** when available. Choose a video or caption track if offered. The draft is one Markdown note with the video title, its link, and searchable captions. Timestamp links seek on supported video links, including YouTube watch pages and direct video files. On other pages they may only open the source page. On YouTube, try opening **Show transcript** first if the button is missing. See [Save and search video captions](https://docs.lodenotes.com/import-export/web-clipper/#save-and-search-video-captions) for Lode’s search requirements.
 - **Full page:** Capture the page’s loaded content as Markdown. To omit site headers, navigation, and footers outside the main content, use **Settings → Capture and attachments**.
 - **Pick sections:** Choose **Pick sections** in the popup. Select each passage on the page and click **Add selection**. Choose **Done**, reopen the popup, and choose **Clip sections** to make one note in the order you picked the passages.
 - **Save PDF:** On an open web PDF, choose **Save PDF → Load PDF from browser tab** and allow site access. For a local PDF or a site that requires sign-in, choose a downloaded PDF file. Save it to your project’s attachment folder.
 - **Markup screenshot:** Capture the visible area of the active tab. Draw on it, change the pen color or width, and undo strokes before saving it as a PNG attachment.
+## Highlights, templates, and file saves
+
 - **Highlights:** Select text and choose **Highlight selection**, or use **Highlights only** to clip saved quotes. Open **Manage highlights** to remove quotes, restore them on the page, or enable auto-restore for a site.
 - **Templates:** Edit filename, folder, YAML frontmatter, and Markdown in **Settings → Clip templates**. The first matching URL prefix or `/regular expression/` wins. Override it under **Capture options**. **Rebuild from template** replaces the draft with the rendered capture.
 - **Project subfolder:** Set a default in **Settings**, use a template, or edit it in the draft. Save instructions show the suggested folder, and image ZIPs use it for the note and its images.
