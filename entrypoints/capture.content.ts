@@ -1,3 +1,4 @@
+import { t, initI18n } from '../lib/i18n';
 import Defuddle, { createMarkdownContent } from 'defuddle/full';
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
@@ -61,17 +62,17 @@ function capture({ mode, includePageChrome }: CaptureRequest): CaptureResponse {
       });
     }
     clip.content = fragmentMarkdown(template, url, true);
-    return clip.content.trim() ? { clip } : { error: 'No page content found. Try Link only.' };
+    return clip.content.trim() ? { clip } : { error: t('No page content found. Try Link only.') };
   }
 
   if (mode === 'selection') {
     clip.content = selectionMarkdown(url);
-    if (!clip.content.trim()) return { error: 'Select some content on the page first.' };
+    if (!clip.content.trim()) return { error: t('Select some content on the page first.') };
     return { clip };
   }
 
   const result = new Defuddle(document, { url, markdown: true, useAsync: false }).parse();
-  if (!result.content.trim()) return { error: 'No article found. Try Selection or Link only.' };
+  if (!result.content.trim()) return { error: t('No article found. Try Selection or Link only.') };
 
   clip.metadata.title = result.title?.trim() || clip.metadata.title;
   clip.metadata.author = result.author?.trim() || clip.metadata.author;
@@ -89,28 +90,33 @@ export default defineContentScript({
     const picker = sectionPicker(() => selectionMarkdown(location.href, true));
     const onMessage: Parameters<typeof browser.runtime.onMessage.addListener>[0] = (message, sender, respond) => {
       if (sender.id !== browser.runtime.id) return;
-      try {
-        if (message?.type === 'sections-status') {
-          respond({ ready: Boolean(picker.content()) });
-        } else if (message?.type === 'sections-clear' && message.page === location.href) {
-          picker.clear();
-          respond({ cleared: true });
-        } else if (message?.type === 'sections-pick' && message.page === location.href) {
-          const content = picker.content();
-          if (content) {
-            const result = capture({ type: 'capture', mode: 'link' });
-            if ('clip' in result) result.clip.content = content;
-            respond(result);
-          } else {
-            picker.start();
-            respond({ picking: true });
+      if (!['sections-status', 'sections-clear', 'sections-pick', 'capture'].includes(message?.type)) return;
+      void initI18n().then(() => {
+        if (ctx.isInvalid) return;
+        try {
+          if (message?.type === 'sections-status') {
+            respond({ ready: Boolean(picker.content()) });
+          } else if (message?.type === 'sections-clear' && message.page === location.href) {
+            picker.clear();
+            respond({ cleared: true });
+          } else if (message?.type === 'sections-pick' && message.page === location.href) {
+            const content = picker.content();
+            if (content) {
+              const result = capture({ type: 'capture', mode: 'link' });
+              if ('clip' in result) result.clip.content = content;
+              respond(result);
+            } else {
+              picker.start();
+              respond({ picking: true });
+            }
+          } else if (message?.type === 'capture' && pageCaptureModes.includes(message.mode)) {
+            respond(capture(message as CaptureRequest));
           }
-        } else if (message?.type === 'capture' && pageCaptureModes.includes(message.mode)) {
-          respond(capture(message as CaptureRequest));
+        } catch {
+          respond({ error: t('Could not extract this page. Try Link only.') } satisfies CaptureResponse);
         }
-      } catch {
-        respond({ error: 'Could not extract this page. Try Link only.' } satisfies CaptureResponse);
-      }
+      });
+      return true;
     };
     browser.runtime.onMessage.addListener(onMessage);
     ctx.onInvalidated(() => {

@@ -3,117 +3,117 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lode Web Clipper</title>
+    <title data-i18n="m11">Lode Web Clipper</title>
   </head>
   <body class="popup">
     <header class="brand">
       <img src="/icon/48.png" width="32" height="32" alt="" />
-      <h1>Lode Web Clipper</h1>
-      <button id="settings" class="quiet" type="button">Settings</button>
+      <h1><span data-i18n="m11">Lode Web Clipper</span></h1>
+      <button id="settings" class="quiet" type="button"><span data-i18n="m12">Settings</span></button>
     </header>
     <p id="status" class="notice" role="status"></p>
-    <p id="capture-unavailable" class="notice" hidden>Open a web page to start clipping.</p>
+    <p id="capture-unavailable" class="notice" hidden><span data-i18n="m46">Open a web page to start clipping.</span></p>
     <fieldset id="capture-controls" disabled>
-      <legend>Capture</legend>
+      <legend><span data-i18n="m47">Capture</span></legend>
       <div class="flow">
         <div class="capture-actions">
           <button id="article" class="primary" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg>
-            Article
+            <span data-i18n="m48">Article</span>
           </button>
           <button id="selection" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M9 9h6m-3 0v6"/></svg>
-            Selection
+            <span data-i18n="m49">Selection</span>
           </button>
           <button id="link" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l4-4m-6 7l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m5-2l1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(0 -1)"/></svg>
-            Link only
+            <span data-i18n="m50">Link only</span>
           </button>
         </div>
         <div class="actions">
-          <button id="full-page" type="button">Full page</button>
-          <button id="sections" type="button">Pick sections</button>
+          <button id="full-page" type="button"><span data-i18n="m51">Full page</span></button>
+          <button id="sections" type="button"><span data-i18n="m52">Pick sections</span></button>
         </div>
         <div id="caption-actions" class="actions" hidden>
-          <select id="caption-track" aria-label="Video and caption track" hidden></select>
-          <button id="captions" type="button">Captions</button>
+          <select id="caption-track" aria-label="Video and caption track" data-i18n-aria-label="m80" hidden></select>
+          <button id="captions" type="button"><span data-i18n="m53">Captions</span></button>
         </div>
         <details class="disclosure">
-          <summary>Capture options</summary>
+          <summary><span data-i18n="m54">Capture options</span></summary>
           <div class="flow">
             <div class="field">
-              <label for="template">Template</label>
-              <select id="template"><option value="">Automatic</option></select>
+              <label for="template"><span data-i18n="m55">Template</span></label>
+              <select id="template"><option value="" data-i18n="m56">Automatic</option></select>
             </div>
-            <label class="checkbox"><input id="include-highlights" type="checkbox" checked /> Include saved highlights</label>
+            <label class="checkbox"><input id="include-highlights" type="checkbox" checked /> <span data-i18n="m57">Include saved highlights</span></label>
           </div>
         </details>
       </div>
     </fieldset>
     <fieldset id="attachment-controls" disabled>
-      <legend>Attachments</legend>
+      <legend><span data-i18n="m58">Attachments</span></legend>
       <div class="actions">
-        <button id="pdf" type="button">Save PDF</button>
-        <button id="screenshot" type="button" disabled>Markup screenshot</button>
+        <button id="pdf" type="button"><span data-i18n="m59">Save PDF</span></button>
+        <button id="screenshot" type="button" disabled><span data-i18n="m60">Markup screenshot</span></button>
       </div>
     </fieldset>
     <fieldset id="draft" hidden>
-      <legend id="draft-title">Draft</legend>
+      <legend id="draft-title"><span data-i18n="m61">Draft</span></legend>
       <div class="flow">
         <p id="draft-source" class="hint"></p>
         <div class="split">
           <div class="field">
-            <label for="filename">Filename</label>
+            <label for="filename"><span data-i18n="m7">Filename</span></label>
             <input id="filename" type="text" autocomplete="off" />
           </div>
           <div class="field">
-            <label for="draft-folder">Project subfolder</label>
-            <input id="draft-folder" type="text" autocomplete="off" placeholder="Project root" />
+            <label for="draft-folder"><span data-i18n="m62">Project subfolder</span></label>
+            <input id="draft-folder" type="text" autocomplete="off" placeholder="Project root" data-i18n-placeholder="m81" />
           </div>
         </div>
         <div id="suggested-folders" class="flow" hidden>
-          <p class="hint">Suggested folders</p>
+          <p class="hint"><span data-i18n="m63">Suggested folders</span></p>
           <div class="actions"></div>
         </div>
         <div class="field">
-          <label for="markdown">Markdown</label>
-          <textarea id="markdown" rows="7" spellcheck="false"></textarea>
+          <label for="markdown"><span data-i18n="m64">Markdown</span></label>
+          <textarea id="markdown" rows="7" spellcheck="false" dir="auto"></textarea>
         </div>
         <div id="suggested-tags" class="flow" hidden>
-          <p class="hint">Suggested tags</p>
+          <p class="hint"><span data-i18n="m65">Suggested tags</span></p>
           <div class="actions"></div>
         </div>
         <div class="actions draft-actions">
-          <button id="save" type="button" class="primary" aria-describedby="save-help">Save to Lode Notes…</button>
-          <button id="download" type="button">Download .md</button>
+          <button id="save" type="button" class="primary" aria-describedby="save-help"><span data-i18n="m66">Save to Lode Notes…</span></button>
+          <button id="download" type="button"><span data-i18n="m67">Download .md</span></button>
         </div>
-        <p id="save-help" class="hint">Save the Markdown file in your Lode Notes project folder.</p>
+        <p id="save-help" class="hint"><span data-i18n="m68">Save the Markdown file in your Lode Notes project folder.</span></p>
         <details class="disclosure">
-          <summary>More save options</summary>
+          <summary><span data-i18n="m69">More save options</span></summary>
           <div class="flow">
             <div class="actions">
-              <button id="download-images" type="button">ZIP with images</button>
-              <button id="apply-template" type="button" hidden>Rebuild from template</button>
-              <button id="discard" class="quiet danger" type="button">Discard draft</button>
+              <button id="download-images" type="button"><span data-i18n="m70">ZIP with images</span></button>
+              <button id="apply-template" type="button" hidden><span data-i18n="m71">Rebuild from template</span></button>
+              <button id="discard" class="quiet danger" type="button"><span data-i18n="m72">Discard draft</span></button>
             </div>
-            <p class="hint">A new capture or rebuild replaces this draft.</p>
+            <p class="hint"><span data-i18n="m73">A new capture or rebuild replaces this draft.</span></p>
           </div>
         </details>
       </div>
     </fieldset>
     <fieldset id="page-highlights" disabled>
-      <legend>Highlights <span id="highlight-count" class="count" hidden></span></legend>
+      <legend><span data-i18n="m74">Highlights</span> <span id="highlight-count" class="count" hidden></span></legend>
       <div class="flow">
         <div class="actions">
-          <button id="highlight-add" type="button">Highlight selection</button>
-          <button id="highlights" type="button" disabled>Highlights only</button>
+          <button id="highlight-add" type="button"><span data-i18n="m75">Highlight selection</span></button>
+          <button id="highlights" type="button" disabled><span data-i18n="m76">Highlights only</span></button>
         </div>
         <details class="disclosure">
-          <summary>Manage highlights</summary>
+          <summary><span data-i18n="m77">Manage highlights</span></summary>
           <div class="flow">
             <div class="actions">
-              <button id="highlight-restore" type="button" disabled>Restore on page</button>
-              <button id="highlight-auto" type="button" hidden>Auto-restore on this site</button>
+              <button id="highlight-restore" type="button" disabled><span data-i18n="m78">Restore on page</span></button>
+              <button id="highlight-auto" type="button" hidden><span data-i18n="m79">Auto-restore on this site</span></button>
             </div>
             <ul id="highlight-list" class="highlight-list" hidden></ul>
           </div>

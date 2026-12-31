@@ -9,6 +9,9 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "i18n:check": "node scripts/update-translations.mjs",
+    "test:i18n": "node --test scripts/check-localization.test.mjs",
+    "i18n:update": "node scripts/update-translations.mjs --update",
     "dev": "wxt",
     "build": "wxt build",
     "build:edge": "wxt build -b edge",

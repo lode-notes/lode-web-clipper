@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { makeLinkClip } from './clip';
 
 type Cue = { seconds: number; text: string };
@@ -37,7 +38,7 @@ function captionSources(): CaptionSource[] {
   const pageTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content || document.title;
   return videos.flatMap((video, index) => {
     const label = video.getAttribute('aria-label') || video.title || video.closest('figure')?.querySelector('figcaption')?.textContent;
-    const title = label?.trim() || (videos.length === 1 ? pageTitle : `${pageTitle} — Video ${index + 1}`);
+    const title = label?.trim() || (videos.length === 1 ? pageTitle : t('{title} - Video {number}', { title: pageTitle, number: index + 1 }));
     const media = webUrl(video.currentSrc || video.getAttribute('src') || video.querySelector('source[src]')?.getAttribute('src') || '');
     // Streaming manifests and potentially signed media URLs are poor long-term links.
     const source = media && !media.search && !/\.(?:m3u8|mpd)$/i.test(media.pathname) ? media : undefined;
@@ -142,9 +143,9 @@ export function captionChoices(): CaptionChoice[] {
 
 export async function captureCaptions(id: string, page: string) {
   const source = location.href === page && captionSources().find((entry) => entry.id === id);
-  if (!source) return { error: 'The caption track changed. Reopen the clipper and try again.' };
+  if (!source) return { error: t('The caption track changed. Reopen the clipper and try again.') };
   const cues = await source.read();
-  if (location.href !== page) return { error: 'The page changed while clipping. Try again.' };
+  if (location.href !== page) return { error: t('The page changed while clipping. Try again.') };
   const rows = [];
   let characters = 0;
   for (const { seconds, text } of cues) {
@@ -152,10 +153,10 @@ export async function captureCaptions(id: string, page: string) {
     if (!line || !Number.isFinite(seconds) || seconds < 0) continue;
     const row = `- [${timeLabel(seconds)}](<${linkUrl(source.timestamp(seconds))}> "Lode caption") ${line}`;
     characters += row.length + 1;
-    if (characters > 750_000) return { error: 'This caption track is too large to clip as one note.' };
+    if (characters > 750_000) return { error: t('This caption track is too large to clip as one note.') };
     rows.push(row);
   }
-  if (!rows.length) return { error: 'Could not read this caption track. Try opening the transcript or turning on captions on the page.' };
+  if (!rows.length) return { error: t('Could not read this caption track. Try opening the transcript or turning on captions on the page.') };
   const clip = makeLinkClip(source.url.href, source.title);
   clip.content = `[${escapedText(clip.metadata.title)}](<${linkUrl(source.url)}>)\n\n## Captions\n\n${rows.join('\n')}`;
   return { clip };

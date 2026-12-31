@@ -1,3 +1,4 @@
+import { t } from './i18n';
 const invalidPathCharacters = /[<>:"/\\|?*\p{Cc}#^]/gu;
 const deviceName = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i;
 
@@ -17,6 +18,6 @@ export function normalizeFolder(value: string): string {
     !part || part.startsWith('.') || /[. ]$/.test(part) || part !== part.trim()
     || part.replace(invalidPathCharacters, '') !== part || deviceName.test(part),
   );
-  if (invalid) throw new Error('Enter a folder relative to the Lode Notes project, such as Inbox/Web.');
+  if (invalid) throw new Error(t('Enter a folder relative to the Lode Notes project, such as Inbox/Web.'));
   return folder;
 }

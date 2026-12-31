@@ -53,6 +53,28 @@ Lode Web Clipper has no account, telemetry, or server. Page extraction and scree
 
 ## Development
 
+### Interface translations
+
+The clipper uses the same English-keyed `t('Complete English message')` workflow
+as the app, with named placeholders (`t('Draft ready: {name}.', { name })`).
+Choose **Settings → Interface language** or leave it on **System language**.
+The same 20 languages as the app are bundled for offline use; missing copy falls
+back to English. This setting is local to the extension, not synced with the app.
+
+Wrap labels, tooltips, accessibility text, notifications and errors in `t(...)`.
+HTML copy is marked with `data-i18n` and mapped to literal calls in
+`lib/page-messages.ts`. Use `textContent`, not translated HTML. Keep captured
+content, user template names, paths and Markdown syntax out of translations.
+
+Run `npm run i18n:check` to validate catalogs and placeholders. For manual updates,
+run `node scripts/update-translations.mjs --missing es`, translate the English
+keys in [Google Translate](https://translate.google.com/) in small batches, and
+put the reviewed values in `lib/locales/es.json`. Preserve keys and placeholders
+exactly. `--messages` prints all source messages. `npm run i18n:update` fills
+missing entries using the Google Cloud Translation API when
+`GOOGLE_CLOUD_TRANSLATE_API_KEY` is set. Only interface copy is sent; never page
+content, drafts or settings. Review machine translations in context.
+
 `npm run dev` starts WXT. `npm run typecheck` checks TypeScript. To reproduce the Firefox submission package from a release’s source, install Node.js 22.17.0 (with its bundled npm), run `npm ci`, then `npm run zip -- -b firefox`. The ZIP is written to `.output/`. No credentials or environment variables are needed.
 
 [AGPL-3.0-only](LICENSE), matching [Lode Notes](https://github.com/lode-notes/lode). Built with [WXT](https://github.com/wxt-dev/wxt) and [Defuddle](https://github.com/kepano/defuddle).

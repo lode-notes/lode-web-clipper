@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import { storage } from 'wxt/utils/storage';
 import { captureSettings } from './storage';
@@ -39,13 +40,13 @@ export function clipTags(markdown: string) {
 export function addClipTag(markdown: string, tag: string) {
   const { match, document } = readFrontmatter(markdown);
   if (document.errors.length || (document.contents && !isMap(document.contents))) {
-    throw new Error('Fix the draft’s YAML frontmatter before adding a tag.');
+    throw new Error(t('Fix the draft’s YAML frontmatter before adding a tag.'));
   }
   const current = document.get('tags');
   const tags = readTags(current);
   if (tags.includes(tag)) return markdown;
   if (current != null && typeof current !== 'string' && !isSeq(current)) {
-    throw new Error('Use a YAML tag list or a plain tag string before adding a suggested tag.');
+    throw new Error(t('Use a YAML tag list or a plain tag string before adding a suggested tag.'));
   }
   if (isSeq(current)) {
     document.addIn(['tags'], tag);

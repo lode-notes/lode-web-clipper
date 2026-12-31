@@ -1,3 +1,4 @@
+import { t, initI18n } from '../lib/i18n';
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { highlightPage, highlightsChanged, readHighlights, type HighlightResponse, type SavedHighlight } from '../lib/highlights';
@@ -58,20 +59,24 @@ export default defineContentScript({
     browser.storage.onChanged.addListener(onStorage);
     const onMessage: Parameters<typeof browser.runtime.onMessage.addListener>[0] = (message, sender, respond) => {
       if (sender.id !== browser.runtime.id || (message?.type !== 'highlight-selection' && message?.type !== 'highlight-restore')) return;
-      const current = highlightPage(location.href);
-      if (message.type === 'highlight-restore') {
-        void refresh().then((restored) => {
-          respond({ page: highlightPage(location.href), restored } satisfies HighlightResponse);
-        }).catch(() => {
-          respond({ error: 'Could not load saved highlights for this page.' } satisfies HighlightResponse);
-        });
-        return true;
-      }
-      const selection = window.getSelection();
-      const anchor = document.body && selection?.rangeCount === 1 && !selection.isCollapsed
-        ? new PageText(document.body).anchor(selection.getRangeAt(0))
-        : undefined;
-      respond(anchor ? { page: current, anchor } : { error: 'Select a passage of text on this page first.' });
+      void initI18n().then(() => {
+        if (ctx.isInvalid) return;
+        const current = highlightPage(location.href);
+        if (message.type === 'highlight-restore') {
+          void refresh().then((restored) => {
+            respond({ page: highlightPage(location.href), restored } satisfies HighlightResponse);
+          }).catch(() => {
+            respond({ error: t('Could not load saved highlights for this page.') } satisfies HighlightResponse);
+          });
+          return;
+        }
+        const selection = window.getSelection();
+        const anchor = document.body && selection?.rangeCount === 1 && !selection.isCollapsed
+          ? new PageText(document.body).anchor(selection.getRangeAt(0))
+          : undefined;
+        respond(anchor ? { page: current, anchor } : { error: t('Select a passage of text on this page first.') });
+      });
+      return true;
     };
     browser.runtime.onMessage.addListener(onMessage);
     ctx.onInvalidated(() => {

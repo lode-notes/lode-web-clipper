@@ -3,35 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Save attachment · Lode Web Clipper</title>
+    <title data-i18n="m0">Save attachment · Lode Web Clipper</title>
   </head>
   <body class="options">
     <header class="brand">
       <img src="/icon/48.png" width="40" height="40" alt="" />
-      <h1 id="title">Save attachment</h1>
+      <h1 id="title"><span data-i18n="m1">Save attachment</span></h1>
     </header>
     <main class="card flow" style="padding:16px">
       <div id="pdf-input" class="flow" hidden>
         <div class="field">
-          <label for="pdf-file">Choose a PDF file</label>
+          <label for="pdf-file"><span data-i18n="m2">Choose a PDF file</span></label>
           <input id="pdf-file" type="file" accept="application/pdf,.pdf" />
         </div>
-        <button id="load-pdf" type="button" hidden>Load PDF from browser tab</button>
+        <button id="load-pdf" type="button" hidden><span data-i18n="m3">Load PDF from browser tab</span></button>
       </div>
       <div id="markup" class="flow" hidden>
         <div class="actions">
-          <label>Pen color <input id="color" type="color" /></label>
-          <label>Pen width <input id="width" type="range" min="2" max="28" value="6" /></label>
-          <button id="undo" type="button" disabled>Undo</button>
+          <label><span data-i18n="m4">Pen color</span> <input id="color" type="color" /></label>
+          <label><span data-i18n="m5">Pen width</span> <input id="width" type="range" min="2" max="28" value="6" /></label>
+          <button id="undo" type="button" disabled><span data-i18n="m6">Undo</span></button>
         </div>
-        <canvas id="canvas" aria-label="Screenshot annotation canvas" style="display:block;max-width:100%;height:auto;touch-action:none;cursor:crosshair"></canvas>
+        <canvas id="canvas" aria-label="Screenshot annotation canvas" data-i18n-aria-label="m9" style="display:block;max-width:100%;height:auto;touch-action:none;cursor:crosshair"></canvas>
       </div>
       <div class="field">
-        <label for="filename">Filename</label>
+        <label for="filename"><span data-i18n="m7">Filename</span></label>
         <input id="filename" type="text" autocomplete="off" />
       </div>
       <div class="actions">
-        <button id="save" class="primary" type="button" disabled>Save attachment…</button>
+        <button id="save" class="primary" type="button" disabled><span data-i18n="m8">Save attachment…</span></button>
       </div>
       <p id="destination" class="hint"></p>
       <p id="status" class="notice" role="status"></p>

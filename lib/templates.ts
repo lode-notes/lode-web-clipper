@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { parse, stringify } from 'yaml';
 import type { Draft } from './clip';
 import { normalizeFolder, noteFilename } from './note-path';
@@ -64,7 +65,7 @@ function frontmatterValues(source: string, expand: (value: string) => string): s
   const masked = source.replace(variable, (_, name: string) => `${marker}${name}${marker}`);
   const value: unknown = parse(masked, { maxAliasCount: 0 });
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('Template frontmatter must be a YAML mapping, such as title: {{title}}.');
+    throw new Error(t('Template frontmatter must be a YAML mapping, such as title: {{title}}.'));
   }
   const token = new RegExp(`${marker}(\\w+?)${marker}`, 'g');
   const unmask = (text: string) => expand(text.replace(token, '{{$1}}'));
@@ -118,31 +119,31 @@ export function validateTemplates(value: unknown): TemplateSet {
   if (!value || typeof value !== 'object' || !('version' in value) || value.version !== 1
     || !('defaultId' in value) || typeof value.defaultId !== 'string'
     || !('templates' in value) || !Array.isArray(value.templates) || !value.templates.length) {
-    throw new Error('Choose a Lode template JSON export (version 1).');
+    throw new Error(t('Choose a Lode template JSON export (version 1).'));
   }
   const seen = new Set<string>();
   const templates = value.templates.map((template: unknown): Template => {
     if (!template || typeof template !== 'object'
       || !Object.keys(defaultTemplate).every((key) => typeof (template as Record<string, unknown>)[key] === 'string')) {
-      throw new Error('Every template must include its ID, name, rules, filename, folder, frontmatter, and body.');
+      throw new Error(t('Every template must include its ID, name, rules, filename, folder, frontmatter, and body.'));
     }
     const { id, name, rules: triggers, filename, folder, frontmatter, body } = template as Template;
-    if (!id.trim() || !name.trim() || seen.has(id)) throw new Error('Templates need unique IDs and nonempty names.');
+    if (!id.trim() || !name.trim() || seen.has(id)) throw new Error(t('Templates need unique IDs and nonempty names.'));
     seen.add(id);
     const checked = { id, name, rules: triggers, filename, folder, frontmatter, body };
     try {
       for (const rule of rules(checked)) {
         if (!/^https?:\/\//i.test(rule) && !(rule.startsWith('/') && rule.endsWith('/') && rule.length > 2)) {
-          throw new Error('Use HTTP(S) URL prefixes or /regular expressions/ for rules.');
+          throw new Error(t('Use HTTP(S) URL prefixes or /regular expressions/ for rules.'));
         }
         matches(rule, '');
       }
       frontmatterValues(frontmatter, (text) => text);
     } catch (error) {
-      throw new Error(`${name}: ${error instanceof Error ? error.message : 'Invalid template.'}`);
+      throw new Error(`${name}: ${error instanceof Error ? error.message : t('Invalid template.')}`);
     }
     return checked;
   });
-  if (!seen.has(value.defaultId)) throw new Error('Choose an existing template as the default.');
+  if (!seen.has(value.defaultId)) throw new Error(t('Choose an existing template as the default.'));
   return { version: 1, defaultId: value.defaultId, templates };
 }

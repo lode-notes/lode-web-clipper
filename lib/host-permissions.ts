@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { browser } from 'wxt/browser';
 
 const lock = 'host-permissions';
@@ -11,7 +12,7 @@ export function releaseUnusedHostPermissions(origins: string[], beforeRelease?: 
     const granted = new Set((await browser.permissions.getAll()).origins);
     const unused = origins.filter((origin) => granted.has(origin) && !retained.has(origin));
     if (unused.length && !await browser.permissions.remove({ origins: unused })) {
-      throw new Error('Could not remove site access. You can revoke it in your browser’s extension settings.');
+      throw new Error(t('Could not remove site access. You can revoke it in your browser’s extension settings.'));
     }
   });
 }
@@ -22,7 +23,7 @@ export async function useHostPermissions<T>(origins: string[], deniedMessage: st
   try {
     return await navigator.locks.request(lock, { mode: 'shared' }, async () => {
       // Another tab may have released a shared grant while this request was pending.
-      if (!await browser.permissions.contains({ origins })) throw new Error('Site access changed. Try again.');
+      if (!await browser.permissions.contains({ origins })) throw new Error(t('Site access changed. Try again.'));
       return use();
     });
   } finally {

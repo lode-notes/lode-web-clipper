@@ -1,3 +1,5 @@
+import { t, initI18n, localize } from '../../lib/i18n';
+import { pageMessages } from '../../lib/page-messages';
 import { browser } from 'wxt/browser';
 import { bundleAttachments, planAttachments } from '../../lib/attachments';
 import { rememberClip } from '../../lib/clip-history';
@@ -7,6 +9,9 @@ import { useHostPermissions } from '../../lib/host-permissions';
 import { noteFilename } from '../../lib/note-path';
 import '../../assets/shared.css';
 
+await initI18n(true);
+localize(document, pageMessages);
+
 const title = document.querySelector<HTMLHeadingElement>('#title')!;
 const detail = document.querySelector<HTMLParagraphElement>('#detail')!;
 const button = document.querySelector<HTMLButtonElement>('#continue')!;
@@ -14,15 +19,15 @@ const status = document.querySelector<HTMLParagraphElement>('#status')!;
 
 async function prepareRestore(site: string) {
   const url = new URL(site);
-  if (!/^https?:$/.test(url.protocol) || site !== url.origin) throw new Error('Open site access from the clipper popup.');
+  if (!/^https?:$/.test(url.protocol) || site !== url.origin) throw new Error(t('Open site access from the clipper popup.'));
   const registration = await highlightRegistration(hostPattern(url));
-  title.textContent = 'Restore highlights automatically';
-  detail.textContent = `Allow Lode to restore highlights when you revisit ${url.hostname}.`;
-  button.textContent = 'Allow auto-restore';
+  title.textContent = t('Restore highlights automatically');
+  detail.textContent = t("Allow Lode to restore highlights when you revisit {hostname}.", { hostname: url.hostname });
+  button.textContent = t('Allow auto-restore');
   return async () => {
     await useHostPermissions(
       registration.matches,
-      'Site access was not granted. You can still restore highlights manually.',
+      t('Site access was not granted. You can still restore highlights manually.'),
       async () => {
         try {
           await browser.scripting.registerContentScripts([registration]);
@@ -32,60 +37,61 @@ async function prepareRestore(site: string) {
       },
     );
     button.hidden = true;
-    status.textContent = 'Automatic restoration is on. You can close this tab.';
+    status.textContent = t('Automatic restoration is on. You can close this tab.');
   };
 }
 
 async function prepareDownload(id: string) {
-  title.textContent = 'Download clip with images';
+  title.textContent = t('Download clip with images');
   const draft = await takeClipExport(id);
-  if (!draft?.markdown.trim()) throw new Error('No draft to download. Capture a clip from the popup first.');
+  if (!draft?.markdown.trim()) throw new Error(t('No draft to download. Capture a clip from the popup first.'));
   const plan = planAttachments(draft.markdown, draft.source);
   const filename = noteFilename(draft.filename);
   if (!plan.urls.length) {
-    detail.textContent = `No web images found in ${filename}.`;
-    button.textContent = 'Download .md';
+    detail.textContent = t("No web images found in {filename}.", { filename: filename });
+    button.textContent = t('Download .md');
     return async () => {
       downloadFile(markdownFile(draft.markdown), filename);
       await rememberClip(draft.source, draft.folder ?? '', draft.markdown).catch(() => {});
     };
   }
-  detail.textContent = `Allow access to image sites to bundle ${filename} and its images. Unpack the ZIP into your Lode Notes project folder.`;
-  button.textContent = 'Download ZIP';
+  detail.textContent = t("Allow access to image sites to bundle {filename} and its images. Unpack the ZIP into your Lode Notes project folder.", { filename: filename });
+  button.textContent = t('Download ZIP');
   return async () => {
     const bundle = await useHostPermissions(
       plan.origins,
-      'Image site access was not granted. Use Download .md in the popup to keep the original links.',
+      t('Image site access was not granted. Use Download .md in the popup to keep the original links.'),
       () => {
-        status.textContent = 'Downloading images…';
+        status.textContent = t('Downloading images…');
         return bundleAttachments(draft.markdown, draft.filename, draft.folder ?? '', plan);
       },
     );
     downloadFile(bundle.file, bundle.filename);
     await rememberClip(draft.source, draft.folder ?? '', draft.markdown).catch(() => {});
-    status.textContent = `ZIP ready: ${bundle.attached} attached, ${bundle.skipped} left as links.`;
+    status.textContent = t("ZIP ready: {attached} attached, {skipped} left as links.", { attached: bundle.attached, skipped: bundle.skipped });
   };
 }
 
 async function prepareSave(id: string) {
-  document.title = 'Save to Lode Notes';
+  document.title = t('Save to Lode Notes');
   title.textContent = document.title;
   const draft = await takeClipExport(id);
-  if (!draft?.markdown.trim()) throw new Error('No draft to save. Open the clipper popup to try again.');
+  if (!draft?.markdown.trim()) throw new Error(t('No draft to save. Open the clipper popup to try again.'));
   const filename = noteFilename(draft.filename);
-  const location = draft.folder ? `${draft.folder} inside your Lode Notes project` : 'your Lode Notes project folder';
-  detail.textContent = `Save ${filename} in ${location}.`;
-  button.textContent = 'Save .md';
+  detail.textContent = draft.folder
+    ? t('Save {filename} in {folder} inside your Lode Notes project.', { filename, folder: draft.folder })
+    : t('Save {filename} in your Lode Notes project folder.', { filename });
+  button.textContent = t('Save .md');
   const file = markdownFile(draft.markdown);
   return async () => {
     await saveProjectFile(file, filename);
     await rememberClip(draft.source, draft.folder ?? '', draft.markdown).catch(() => {});
-    status.textContent = 'Check your browser’s downloads for the save status.';
+    status.textContent = t('Check your browser’s downloads for the save status.');
   };
 }
 
 function report(error: unknown) {
-  status.textContent = error instanceof Error ? error.message : 'Could not complete this action.';
+  status.textContent = error instanceof Error ? error.message : t('Could not complete this action.');
 }
 
 async function load() {
@@ -93,7 +99,7 @@ async function load() {
   const site = params.get('site');
   const id = params.get('export');
   const save = params.get('save');
-  if (!site && !id && !save) throw new Error('Open this page from the clipper popup.');
+  if (!site && !id && !save) throw new Error(t('Open this page from the clipper popup.'));
   const action = save ? await prepareSave(save) : site ? await prepareRestore(site) : await prepareDownload(id!);
   button.disabled = false;
   const run = () => {

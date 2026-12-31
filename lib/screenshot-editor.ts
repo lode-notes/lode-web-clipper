@@ -1,3 +1,4 @@
+import { t } from './i18n';
 type Point = { x: number; y: number };
 type Stroke = { color: string; width: number; points: Point[] };
 
@@ -12,7 +13,7 @@ export async function screenshotEditor(source: string, initialColor: string) {
   canvas.width = image.naturalWidth;
   canvas.height = image.naturalHeight;
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('The screenshot editor is unavailable.');
+  if (!context) throw new Error(t('The screenshot editor is unavailable.'));
   context.drawImage(image, 0, 0);
   context.lineCap = context.lineJoin = 'round';
   color.value = initialColor;
@@ -72,6 +73,6 @@ export async function screenshotEditor(source: string, initialColor: string) {
   });
 
   return () => new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Could not create the screenshot file.')), 'image/png');
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(t('Could not create the screenshot file.'))), 'image/png');
   });
 }

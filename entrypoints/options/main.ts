@@ -1,3 +1,5 @@
+import { t, initI18n, localize, setupLanguageSetting } from '../../lib/i18n';
+import { pageMessages } from '../../lib/page-messages';
 import { makeLinkClip, type Draft } from '../../lib/clip';
 import { clearClipHistory } from '../../lib/clip-history';
 import { downloadFile } from '../../lib/download';
@@ -6,6 +8,10 @@ import { normalizeFolder } from '../../lib/note-path';
 import { captureSettings, clipTemplates, destination, latestDraft } from '../../lib/storage';
 import { defaultTemplate, defaultTemplates, renderTemplate, templateVariables, validateTemplates } from '../../lib/templates';
 import '../../assets/shared.css';
+
+await initI18n(true);
+localize(document, pageMessages);
+setupLanguageSetting();
 
 const form = document.querySelector<HTMLFormElement>('#destination')!;
 const fields = document.querySelector<HTMLFieldSetElement>('#destination-fields')!;
@@ -61,7 +67,7 @@ async function load() {
     folder.value = saved.folder;
     fields.disabled = false;
   } catch {
-    status.textContent = 'Could not load settings. Reload this page to try again.';
+    status.textContent = t('Could not load settings. Reload this page to try again.');
   }
 }
 
@@ -71,9 +77,9 @@ async function save() {
     const settings = { folder: normalizeFolder(folder.value) };
     await destination.setValue(settings);
     folder.value = settings.folder;
-    status.textContent = 'Settings saved.';
+    status.textContent = t('Settings saved.');
   } catch (error) {
-    status.textContent = error instanceof Error ? error.message : 'Could not save settings.';
+    status.textContent = error instanceof Error ? error.message : t('Could not save settings.');
   } finally {
     fields.disabled = false;
   }
@@ -85,7 +91,7 @@ void captureSettings.getValue().then((settings) => {
   screenshotColor.value = settings.screenshotColor;
   clipSuggestions.checked = settings.suggestions;
   captureFields.disabled = false;
-}).catch(() => { captureStatus.textContent = 'Could not load capture settings.'; });
+}).catch(() => { captureStatus.textContent = t('Could not load capture settings.'); });
 
 async function updateCaptureSettings(action: () => Promise<void>, message: string) {
   captureFields.disabled = true;
@@ -93,7 +99,7 @@ async function updateCaptureSettings(action: () => Promise<void>, message: strin
     await action();
     captureStatus.textContent = message;
   } catch (error) {
-    captureStatus.textContent = error instanceof Error ? error.message : 'Could not update capture settings.';
+    captureStatus.textContent = error instanceof Error ? error.message : t('Could not update capture settings.');
   } finally {
     captureFields.disabled = false;
   }
@@ -110,10 +116,10 @@ captureForm.addEventListener('submit', (event) => {
       suggestions: clipSuggestions.checked,
     });
     attachmentFolder.value = normalized;
-  }, 'Capture settings saved.');
+  }, t('Capture settings saved.'));
 });
 document.getElementById('clear-history')!.addEventListener('click', () => {
-  void updateCaptureSettings(clearClipHistory, 'Clip history cleared.');
+  void updateCaptureSettings(clearClipHistory, t('Clip history cleared.'));
 });
 
 function refreshPreview() {
@@ -122,14 +128,14 @@ function refreshPreview() {
     previewPath.textContent = [draft.folder, `${draft.filename}.md`].filter(Boolean).join('/');
     previewMarkdown.textContent = draft.markdown;
   } catch (error) {
-    previewPath.textContent = error instanceof Error ? error.message : 'Could not render this template.';
+    previewPath.textContent = error instanceof Error ? error.message : t('Could not render this template.');
     previewMarkdown.textContent = '';
   }
 }
 
 function refreshChoices() {
-  templateList.replaceChildren(...templates.templates.map(({ id, name }) => new Option(name || 'Untitled', id)));
-  defaultChoice.replaceChildren(...templates.templates.map(({ id, name }) => new Option(name || 'Untitled', id)));
+  templateList.replaceChildren(...templates.templates.map(({ id, name }) => new Option(name || t('Untitled'), id)));
+  defaultChoice.replaceChildren(...templates.templates.map(({ id, name }) => new Option(name || t('Untitled'), id)));
   templateList.selectedIndex = selected;
   defaultChoice.value = templates.defaultId;
   moveUp.disabled = selected === 0;
@@ -145,7 +151,7 @@ function showTemplate() {
 }
 
 function reportTemplate(error: unknown) {
-  templateStatus.textContent = error instanceof Error ? error.message : 'Could not update templates.';
+  templateStatus.textContent = error instanceof Error ? error.message : t('Could not update templates.');
 }
 
 async function loadTemplates() {
@@ -157,7 +163,7 @@ async function loadTemplates() {
       capture = { ...draft.capture, includeHighlights: true };
       previewHighlights = formatHighlights(await readHighlights(highlightPage(draft.source)));
     }
-    document.querySelector('#preview-source')!.textContent = `Preview source: ${capture.clip.metadata.source}`;
+    document.querySelector('#preview-source')!.textContent = t("Preview source: {source}", { source: capture.clip.metadata.source });
     showTemplate();
     templateFields.disabled = false;
   } catch (error) {
@@ -179,7 +185,7 @@ templateList.addEventListener('change', () => {
 });
 defaultChoice.addEventListener('change', () => { templates.defaultId = defaultChoice.value; });
 document.getElementById('template-add')!.addEventListener('click', () => {
-  templates.templates.push({ ...defaultTemplate, id: crypto.randomUUID(), name: 'New template' });
+  templates.templates.push({ ...defaultTemplate, id: crypto.randomUUID(), name: t('New template') });
   selected = templates.templates.length - 1;
   showTemplate();
   controls.name.focus();
@@ -206,7 +212,7 @@ templateForm.addEventListener('submit', (event) => {
     try {
       templates = validateTemplates(templates);
       await clipTemplates.setValue(templates);
-      templateStatus.textContent = 'Templates saved.';
+      templateStatus.textContent = t('Templates saved.');
     } catch (error) {
       reportTemplate(error);
     } finally {
@@ -218,7 +224,7 @@ document.getElementById('template-export')!.addEventListener('click', () => {
   try {
     const json = JSON.stringify(validateTemplates(templates), null, 2);
     downloadFile(new Blob([`${json}\n`], { type: 'application/json' }), 'lode-templates.json');
-    templateStatus.textContent = 'Templates exported.';
+    templateStatus.textContent = t('Templates exported.');
   } catch (error) {
     reportTemplate(error);
   }
@@ -234,7 +240,7 @@ importFile.addEventListener('change', () => {
       templates = validateTemplates(JSON.parse(await file.text()));
       selected = templates.templates.findIndex(({ id }) => id === templates.defaultId);
       showTemplate();
-    templateStatus.textContent = 'Templates imported for review. Save to apply.';
+    templateStatus.textContent = t('Templates imported for review. Save to apply.');
     } catch (error) {
       reportTemplate(error);
     } finally {
